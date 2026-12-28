@@ -207,7 +207,7 @@ public sealed class RunStatsTracker
                 }
                 else if (damage.Dealer == null)
                 {
-                    SourcelessDamage.Credit(snapshot, damage.Receiver, dealt, (netId, amount) => InProgressFor(snapshot, netId).Damage += amount);
+                    SourcelessDamage.Credit(snapshot, damage.Receiver, dealt, damage.Result.WasTargetKilled, (netId, amount) => InProgressFor(snapshot, netId).Damage += amount);
                 }
                 return;
             }

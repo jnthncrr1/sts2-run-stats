@@ -3,9 +3,9 @@
   "name": "Run Stats",
   "author": "jcorreia",
   "description": "Tracks per-player run totals for an external viewer and records combat events for later analysis.",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "has_pck": false,
   "has_dll": true,
   "affects_gameplay": false,
-  "min_game_version": "0.111.0"
+  "min_game_version": "0.113.0"
 }

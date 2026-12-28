@@ -11,3 +11,5 @@ dist/*.zip
 dist/RunStats/
 tests/RunStats.Tests/bin/
 tests/RunStats.Tests/obj/
+tests/RunStats.Attribution.Tests/bin/
+tests/RunStats.Attribution.Tests/obj/

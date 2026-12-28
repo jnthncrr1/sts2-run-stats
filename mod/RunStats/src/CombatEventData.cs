@@ -15,12 +15,14 @@ public sealed class CombatEventData
 
     public object History(CombatHistoryEntry entry) => entry switch
     {
+        ArrowShotEntry e => new { player = Creature(e.Actor) },
         BlockGainedEntry e => new { receiver = Creature(e.Receiver), e.Amount, props = e.Props.ToString() },
         CardAfflictedEntry e => new { card = Card(e.Card), affliction = e.Affliction.Id.Entry },
         CardDiscardedEntry e => new { card = Card(e.Card) },
         CardExhaustedEntry e => new { card = Card(e.Card) },
         CardGeneratedEntry e => new { card = Card(e.Card), creatorNetId = e.Creator?.NetId.ToString() },
         DamageReceivedEntry e => new { dealer = Creature(e.Dealer), card = Card(e.CardSource), result = Damage(e.Result) },
+        MelodiesLostEntry e => new { player = Creature(e.Actor) },
         MonsterPerformedMoveEntry e => new { monster = Creature(e.Actor), move = e.Move.Id, targets = e.Targets?.Select(Creature).ToArray() },
         OrbChanneledEntry e => new { player = Creature(e.Actor), orb = e.Orb.Id.Entry },
         PowerReceivedEntry e => new

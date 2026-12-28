@@ -1,11 +1,15 @@
+using System.Text.Json;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
+using MegaCrit.Sts2.Core.Debug;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Runs.History;
+using MegaCrit.Sts2.Core.Saves;
 
 namespace RunStats;
 
@@ -72,6 +76,18 @@ public sealed class CombatEventRecorder
         });
         DoomKillPatch.DoomKilled += (victim, hp) => RecordHook("DoomKill", () => new { victim = CombatEventData.Creature(victim), hpAtDeath = hp });
         PetHealPatch.PetHealed += (pet, healed) => RecordHook("PetHeal", () => new { pet = CombatEventData.Creature(pet), amount = healed, phase = "beforeHeal" });
+        PlayerHealPatch.PlayerHealed += (player, healed) => RecordHook("PlayerHeal", () => new { player = CombatEventData.Creature(player), amount = healed, phase = "beforeHeal" });
+        RunManager.Instance.RoomExited += () => Guard(WriteFloor);
+        RunEndPatch.RunEnded += (run, victory, abandoned) => Guard(() =>
+        {
+            DrainHistory();
+            WriteFloor();
+            Write("RunEnded", "lifecycle", new
+            {
+                victory, abandoned, startTime = run.StartTime,
+                buildId = ReleaseInfoManager.Instance.ReleaseInfo?.Version,
+            });
+        });
         MissingDamagePatch.DamageUnrecorded += entry => Guard(() =>
         {
             if (_combat == null || !ReferenceEquals(entry.Receiver.CombatState, _combat)) return;
@@ -133,6 +149,19 @@ public sealed class CombatEventRecorder
         DrainHistory();
         Write(type, "lifecycle", StateData(state));
     });
+
+    /// <summary>
+    /// Writes the game's own record of the current map point: rooms, rewards offered and taken,
+    /// purchases, rest site and event choices. A map point with several rooms is written more than
+    /// once; the last record for a floor is the complete one.
+    /// </summary>
+    private void WriteFloor()
+    {
+        MapPointHistoryEntry? entry = _run?.CurrentMapPointHistoryEntry;
+        if (entry == null) return;
+        Write("FloorRecord", "lifecycle",
+            JsonSerializer.SerializeToElement(entry, JsonSerializationUtility.GetTypeInfo<MapPointHistoryEntry>()));
+    }
 
     private void DrainHistory()
     {
